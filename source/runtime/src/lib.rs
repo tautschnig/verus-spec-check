@@ -77,7 +77,12 @@ mod cov_mir; // MIR branch-manifest resolution (covdriver orchestration)
 pub mod spec_int; // runtime mirror of Verus's int type with num_bigint
 #[cfg(kani)]
 #[path = "spec_int_kani.rs"]
-pub mod spec_int; // use i128s for kani ints, since num_bigint has an unbounded heap
+pub mod spec_int; // a fixed-width model of ints for kani, since num_bigint has an unbounded heap
+// the kani model, tested against the BigInt implementation
+#[cfg(all(test, not(kani)))]
+#[path = "spec_int_kani.rs"]
+#[allow(dead_code)]
+mod spec_int_kani;
 
 #[doc(hidden)]
 pub use spec_int as __vcheck_int;

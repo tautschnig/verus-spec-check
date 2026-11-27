@@ -3,7 +3,7 @@ use common::*;
 
 // A clean contract with a precondition: pins the `requires` ->
 // `kani::assume` lowering (the proof must cover the FULL constrained
-// domain, not skip-reject like the test engines) and the i128
+// domain, not skip-reject like the test engines) and the fixed-width
 // spec-int model on add/mul — the exact shape that used to time out.
 test_kani_one_file! {
     #[test] kani_proves_clean_contract vcheck_code! {
@@ -22,6 +22,19 @@ test_kani_one_file! {
                 r <= 0x1FFFE,
         {
             a as u32 + b as u32
+        }
+    } => KaniOutcome::Proves
+}
+
+// Spec arithmetic beyond `i128`: the product of two `u64`s, up to
+// `(2^64 - 1)^2`, is in the 256-bit model of `int`.
+test_kani_one_file! {
+    #[test] kani_proves_contract_beyond_i128 vcheck_code! {
+        #[vcheck(mode = "kani")]
+        fn widening_mul(x: u64, y: u64) -> (r: u128)
+            ensures r == x * y,
+        {
+            x as u128 * y as u128
         }
     } => KaniOutcome::Proves
 }
