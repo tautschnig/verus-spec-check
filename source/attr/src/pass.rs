@@ -981,6 +981,8 @@ contract reaches `{name}`, and the instantiation will be inherited automatically
             // And the bolero-mode sentinel (`fuzz`/`kani`) so the downstream
             // pass and tooling can recover the selected mode.
             stamp_bolero_mode_sentinel_item(&mut item);
+            // And the Kani options (`unwind = N`).
+            stamp_kani_options_sentinel_item(&mut item);
             // For free fns folded solely because of a stmt-level `#[vcheck]`
             // assert, stamp the skip-regular-harness sentinel so the
             // downstream classify pass doesn't emit a redundant
@@ -1000,6 +1002,7 @@ contract reaches `{name}`, and the instantiation will be inherited automatically
                         stamp_miri_mode_sentinel_impl_fn(f);
                         stamp_backend_sentinel_impl_fn(f);
                         stamp_bolero_mode_sentinel_impl_fn(f);
+                        stamp_kani_options_sentinel_impl_fn(f);
                         // Same skip-regular-harness sentinel for impl
                         // methods folded solely because of a stmt-level
                         // `#[vcheck]` assert.

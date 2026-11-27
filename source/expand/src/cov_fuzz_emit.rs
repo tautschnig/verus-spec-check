@@ -118,6 +118,7 @@ pub fn emit_cov_fuzz_block(classified: &Classified) -> Result<TokenStream2, Erro
                     miri_skip: false,
                     backend: crate::vcheck_attr::VcheckBackend::Proptest,
                     bolero_mode: None,
+                    kani: Default::default(),
                     skip_regular_harness: false,
                 };
                 let mut counter = 0u64;
@@ -234,6 +235,7 @@ pub fn emit_cov_fuzz_block(classified: &Classified) -> Result<TokenStream2, Erro
                 miri_skip: false,
                 backend: crate::vcheck_attr::VcheckBackend::Proptest,
                 bolero_mode: None,
+                kani: Default::default(),
                 skip_regular_harness: false,
             },
             CovMutateBodySource::Method { self_ty, method } => ContractTarget::Method {
@@ -242,6 +244,7 @@ pub fn emit_cov_fuzz_block(classified: &Classified) -> Result<TokenStream2, Erro
                 miri_skip: false,
                 backend: crate::vcheck_attr::VcheckBackend::Proptest,
                 bolero_mode: None,
+                kani: Default::default(),
                 skip_regular_harness: false,
             },
         };

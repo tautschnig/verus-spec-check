@@ -507,6 +507,7 @@ mod bolero_emit_tests {
             miri_skip: false,
             backend: VcheckBackend::Bolero,
             bolero_mode: Some(crate::vcheck_attr::VcheckBoleroMode::Fuzz),
+            kani: Default::default(),
             skip_regular_harness: false,
         };
         assert_eq!(bolero.backend(), VcheckBackend::Bolero);
@@ -520,6 +521,7 @@ mod bolero_emit_tests {
             miri_skip: false,
             backend: VcheckBackend::Proptest,
             bolero_mode: None,
+            kani: Default::default(),
             skip_regular_harness: false,
         };
         assert_eq!(proptest.backend(), VcheckBackend::Proptest);
@@ -804,6 +806,33 @@ mod bolero_emit_tests {
         assert!(
             text.contains("cfg_attr (kani , kani :: proof)"),
             "kani harness must carry #[cfg_attr(kani, kani::proof)]: {text}"
+        );
+        assert!(
+            !text.contains("kani :: unwind"),
+            "no unwinding bound without `unwind = N`: {text}"
+        );
+    }
+
+    #[test]
+    fn expand_mode_kani_unwind_emits_unwind_attr() {
+        // `#[vcheck(mode = "kani", unwind = N)]` (recovered from its sentinel) bounds the
+        // harness's loops and recursion: `#[cfg_attr(kani, kani::unwind(N))]`
+        let input: TokenStream2 = quote! {
+            #[verifier::external_body]
+            #[doc = "verus_spec_check::backend = bolero"]
+            #[doc = "verus_spec_check::bolero::mode = kani"]
+            #[doc = "verus_spec_check::kani::unwind = 34"]
+            pub exec fn __vcheck_assume_double(x: u32) -> (r: u32)
+                requires x <= u32::MAX / 2,
+                ensures r == x + x,
+            {
+                x + x
+            }
+        };
+        let text = Into::<TokenStream2>::into(expand(input.into(), false)).to_string();
+        assert!(
+            text.contains("cfg_attr (kani , kani :: unwind (34))"),
+            "kani harness must carry #[cfg_attr(kani, kani::unwind(34))]: {text}"
         );
     }
 

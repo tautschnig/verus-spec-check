@@ -51,6 +51,9 @@ pub enum ContractTarget {
         /// Both modes emit identical harness code; carried
         /// for tooling/gating.
         bolero_mode: Option<crate::vcheck_attr::VcheckBoleroMode>,
+        /// The Kani options of `#[vcheck(mode = "kani", ...)]`, such as `unwind = N`,
+        /// emitted as `#[cfg_attr(kani, kani::unwind(N))]` on the harness.
+        kani: crate::vcheck_attr::KaniOptions,
         /// `true` when the fn reached the engine block solely because it
         /// contains a stmt-level `#[vcheck] assert(...)` (i.e. it was NOT
         /// `#[vcheck]`-tagged at the item level). The inline-assert harness
@@ -69,6 +72,8 @@ pub enum ContractTarget {
         backend: crate::vcheck_attr::VcheckBackend,
         /// See `FreeFn::bolero_mode`
         bolero_mode: Option<crate::vcheck_attr::VcheckBoleroMode>,
+        /// See `FreeFn::kani`
+        kani: crate::vcheck_attr::KaniOptions,
         /// See `FreeFn::skip_regular_harness`
         skip_regular_harness: bool,
     },
@@ -99,6 +104,14 @@ impl ContractTarget {
         match self {
             ContractTarget::FreeFn { bolero_mode, .. } => *bolero_mode,
             ContractTarget::Method { bolero_mode, .. } => *bolero_mode,
+        }
+    }
+
+    /// The Kani options of the target
+    pub fn kani_options(&self) -> crate::vcheck_attr::KaniOptions {
+        match self {
+            ContractTarget::FreeFn { kani, .. } => *kani,
+            ContractTarget::Method { kani, .. } => *kani,
         }
     }
 
@@ -674,6 +687,7 @@ pub fn classify(items: Vec<Item>) -> Classified {
                         // Bolero mode (`fuzz`/`kani`), recovered from the same
                         // sentinel. `None` on the proptest backend.
                         let bolero_mode = crate::vcheck_attr::item_vcheck_bolero_mode(&item);
+                        let kani = crate::vcheck_attr::item_vcheck_kani_options(&item);
                         // Inline-assert-only fold: the inline-assert
                         // harness needs this target as its enclosing
                         // context, but we suppress the regular
@@ -687,6 +701,7 @@ pub fn classify(items: Vec<Item>) -> Classified {
                             miri_skip,
                             backend,
                             bolero_mode,
+                            kani,
                             skip_regular_harness,
                         });
                     } else if item_fn_has_harness_sentinel(item_fn)
@@ -868,6 +883,9 @@ pub fn classify(items: Vec<Item>) -> Classified {
                                         let backend = crate::vcheck_attr::impl_fn_vcheck_backend(impl_fn);
                                         let bolero_mode =
                                             crate::vcheck_attr::impl_fn_vcheck_bolero_mode(impl_fn);
+                                        let kani = crate::vcheck_attr::impl_fn_vcheck_kani_options(
+                                            impl_fn,
+                                        );
                                         // See FreeFn equivalent above for
                                         // skip_regular_harness rationale.
                                         let skip_regular_harness =
@@ -880,6 +898,7 @@ pub fn classify(items: Vec<Item>) -> Classified {
                                             miri_skip,
                                             backend,
                                             bolero_mode,
+                                            kani,
                                             skip_regular_harness,
                                         });
                                     }

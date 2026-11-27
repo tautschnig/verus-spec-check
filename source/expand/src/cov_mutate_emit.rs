@@ -91,6 +91,7 @@ pub fn emit_cov_mutate_block(classified: &Classified) -> Result<TokenStream2, Er
                         backend: crate::vcheck_attr::VcheckBackend::Proptest,
                         // Proptest backend ==> no bolero mode.
                         bolero_mode: None,
+                        kani: Default::default(),
                         // cov_mutate uses this target only as the
                         // signature/body source for the runner; the
                         // skip-regular-harness flag is meaningless
@@ -104,6 +105,7 @@ pub fn emit_cov_mutate_block(classified: &Classified) -> Result<TokenStream2, Er
                     miri_skip: false,
                     backend: crate::vcheck_attr::VcheckBackend::Proptest,
                     bolero_mode: None,
+                    kani: Default::default(),
                     skip_regular_harness: false,
                 },
             };
