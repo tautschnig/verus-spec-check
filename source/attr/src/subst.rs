@@ -68,7 +68,7 @@ impl Subst {
 }
 
 /// The keys of `#[vcheck(...)]` that select options rather than bind generic parameters
-pub const VCHECK_OPTION_KEYS: &[&str] = &["mode", "backend", "miri", "unwind"];
+pub const VCHECK_OPTION_KEYS: &[&str] = &["mode", "backend", "miri", "unwind", "collection_max"];
 
 /// Parse the body of a `#[vcheck(K = T, V = U)]` (or `#[vcheck_provide(...)]`)
 /// attribute into a `Subst`.
@@ -570,7 +570,7 @@ mod option_key_tests {
     #[test]
     fn options_are_not_substitutions() {
         let attr: Attribute = verus_syn::parse_quote! {
-            #[vcheck(mode = "kani", T = u8, N = 3, unwind = 34, miri = "skip", backend = "bolero")]
+            #[vcheck(mode = "kani", T = u8, N = 3, unwind = 34, collection_max = 4, miri = "skip", backend = "bolero")]
         };
         let s = parse_marker_subst(&attr).unwrap();
         assert_eq!(s.map.keys().collect::<Vec<_>>(), vec!["T"]);

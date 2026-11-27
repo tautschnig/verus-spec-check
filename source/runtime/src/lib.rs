@@ -54,8 +54,9 @@ pub mod bolero_gen;
 pub use bolero_gen::{vcheck_gen, VcheckGen};
 
 // A default upper-bound for the size of generated collections, e.g.
-// `Vec`, `HashMap`, `HashSet`, etc. Eventually this should be
-// an option acceptable from `#[vcheck(collection_max = 420)]` ...
+// `Vec`, `HashMap`, `HashSet`, etc. A Kani harness can lower it for the
+// bolero generators with `#[vcheck(mode = "kani", collection_max = N)]`
+// (see `bolero_gen::collection_max`).
 pub const DEFAULT_COLLECTION_MAX: usize = 16;
 
 // Sampled predicate values for higher-order contracts
